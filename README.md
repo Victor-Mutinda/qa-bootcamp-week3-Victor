@@ -56,3 +56,48 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+## Week 3 – Day 12: Data Quality and Python Validation
+
+### 1. SQL Data Quality Checks
+**Location:** `sql/data-quality.sql`
+
+Contains five SQL queries used to investigate database data integrity. The checks cover:
+- Orders referencing non-existent customers.
+- Duplicate customer email addresses.
+- Order items with zero or negative quantities.
+- Products with negative stock.
+- Orders without corresponding order items.
+
+### 2. Python Basics
+**Location:** `python_basics/`
+
+Contains Python practice exercises completed while developing foundational Python programming skills.
+
+### 3. Profile Validator
+**Location:** `src/profile_validator.py`
+
+A Python implementation of the Week 2 TypeScript profile validator. It uses dictionaries and the `.get()` method to safely handle missing settings and notification values.
+
+The implementation tests three scenarios:
+- A user with notifications configured.
+- A user without settings.
+- A user with settings but without notifications.
+
+### How to Verify
+
+**SQL:** Open `sql/data-quality.sql` in DBeaver, connect to the Shop database and execute the queries individually to inspect the data-quality findings.
+
+**Python:** From the project root, activate the virtual environment if necessary and run:
+
+```bash
+python src/profile_validator.py
+```
+
+Expected output:
+
+```text
+True
+False
+False
+```
