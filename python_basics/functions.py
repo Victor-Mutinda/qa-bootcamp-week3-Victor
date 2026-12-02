@@ -1,7 +1,5 @@
 # Function is a block of code that runs when called.
-
 # to define defaults we use the = operator in the function definition
-
 def sayHello(name = "World"):
     print(f"Hello {name}")
 
