@@ -1,4 +1,4 @@
-# User 1: Has notifications configured
+# User 1: Has notifications enabled
 user1 = {
     "name": "Alice",
     "settings": {
@@ -17,6 +17,13 @@ user3 = {
     "settings": {}
 }
 
+# User 4: Has notifications disabled
+user4 = {
+    "name" : "David",
+    "settings": {
+        "notifications": False
+    }
+}
 
 # Function to check notification settings
 def is_notified(user):
@@ -32,3 +39,4 @@ def is_notified(user):
 print(is_notified(user1))
 print(is_notified(user2))
 print(is_notified(user3))
+print(is_notified(user4))
