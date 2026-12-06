@@ -43,6 +43,27 @@ WHERE NOT EXISTS (
 );
 -- Rule broken - Two orders have no corresponding records in the order_items table.
 
+-- 6. Every order Must have atleast one order item
+SELECT o.id
+FROM orders o
+LEFT JOIN order_items oi
+ON o.id = oi.order_id
+WHERE oi.order_id IS NULL;
+
+-- 7. Every product shoudl have a unit price greater than 0
+SELECT *
+FROM products
+WHERE price <= 0;
+
+-- 8 Order Status should only accept (shipped,delivered,pending,cancelled)
+SELECT COUNT(id), status
+FROM orders
+GROUP BY status;
+
+
+
+
+
 -- Temporary Runs and more testing to proof the test.
 SELECT *
 FROM products
