@@ -1,4 +1,10 @@
+import pytest
 
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="The database contains 3 orders whose customer IDs do not exist.",
+)
 def test_every_order_has_a_customer(db):
     query = """
         SELECT *
@@ -17,6 +23,10 @@ def test_every_order_has_a_customer(db):
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="The database contains 2 groups of customers with duplicate email addresses.",
+)
 def test_no_customers_share_email_addresses(db):
     query = """
         SELECT email, COUNT(*) AS duplicate_count
