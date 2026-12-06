@@ -11,4 +11,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: pytest
+      - run:   
+            pwd
+            ls -la
+            cat pytest.ini
+            python -c "import sys; print(sys.path)"
+            python -c "import main; print(main.__file__)"
+            pytest -v
+      
