@@ -30,6 +30,10 @@ WHERE quantity < 1;
 SELECT *
 FROM products
 WHERE stock < 0;
+
+SELECT *
+FROM products
+WHERE stock >= 0;
 -- Rule holds - Returns no data or zero rows. No products with negative stock were found in the database.
 
 

@@ -6,6 +6,7 @@ user1 = {
     }
 }
 
+
 # User 2: Has no settings
 user2 = {
     "name": "Bob"
@@ -36,7 +37,7 @@ def is_notified(user):
 
 
 # Print the result for each user
-print(is_notified(user1))
-print(is_notified(user2))
-print(is_notified(user3))
-print(is_notified(user4))
+print(user1.get("name") + ": " + str(is_notified(user1)))
+print(user2.get("name") + ": " + str(is_notified(user2)))
+print(user3.get("name") + ": "+ str(is_notified(user3)))
+print(user4.get("name") + ": " + str(is_notified(user4)))
