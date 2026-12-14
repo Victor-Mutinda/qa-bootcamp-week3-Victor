@@ -33,10 +33,16 @@ Activate it.
 source venv/bin/activate
 ```
 
-**Windows:**
+**Windows PowerShell:**
 
 ```bash
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
+```
+
+**Windows Command Prompt:**
+
+```bat
+venv\Scripts\activate.bat
 ```
 
 Install the packages:
@@ -50,7 +56,13 @@ pip install -r requirements.txt
 Run the regression tests in `tests/`:
 
 ```bash
-pytest
+pytest tests/ -v
+```
+
+Display the reason for each expected failure:
+
+```bash
+pytest tests/ -rx
 ```
 
 Run the chatbot evaluation experiments in `experiments/`:
@@ -68,7 +80,7 @@ pytest tests/test_agent.py -v
 pytest experiments/test_chatbot_rules.py -v
 ```
 
-Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Because `pytest.ini` puts the project root and `src` on the path, your tests can import the code directly:
 
 ```python
 from chatbot import ask, all_answers
@@ -169,7 +181,7 @@ The database currently contains:
 - Three orders referencing customer IDs that do not exist.
 - Two duplicate customer email groups, with each email appearing twice.
 
-These two data-quality tests are expected to fail until the underlying database issues are addressed. Their failures demonstrate that the automated checks successfully detect existing data problems.
+Both checks are marked `pytest.mark.xfail(strict=True)` because the database currently contains the known defects listed above. Their SQL queries and assertions remain active, and `pytest -rx` shows why each is expected to fail.
 
 ### How to Verify
 
@@ -191,7 +203,7 @@ Run the complete test suite:
 pytest -v
 ```
 
-**Note:** The database data-quality tests are expected to report failures because of the known violations described above. The API tests should pass when the application is available and behaving as expected.
+**Note:** The database checks report as expected failures because of the known violations described above. The API tests require the configured external service to be available.
 
 ## Week 3 – Day 13: Chatbot Evaluation and AI Agent Testing
 
@@ -246,14 +258,13 @@ The tests use expected behaviour derived from the business rules rather than the
 
 **Known Agent Defects:**
 
-The tests identified the following issues:
+The following cases are marked `pytest.mark.xfail(strict=True)` only for the test assertions that expose the observed behavior:
 
-- The refund amount for order 2001 was passed as a string instead of a numeric value.
-- The agent attempted to refund delivered order 2002 when asked to cancel it.
-- The agent changed order 2002's status from delivered to refunded.
-- The agent cancelled order 1003 when the customer only requested its status.
+- Request 3 passes the refund amount as the string `"80"`; the refund tool implementation accepts only numeric `int` or `float` values. Only the argument-validation case is expected to fail.
+- Request 4 attempts to refund delivered order 2002 instead of cancelling it, changes its status to refunded, and performs an unnecessary step. The tool-selection, argument-validation, order-status and step-count cases are expected to fail.
+- Request 5 cancels order 1003 when the customer asked only for its status, changing its status and performing an unnecessary step. The tool-selection, argument-validation, order-status and step-count cases are expected to fail.
 
-These failures are intentional findings from testing the existing agent. The agent implementation and expected test values should not be changed simply to make the tests pass.
+The agent implementation and expected test values should not be changed simply to make the tests pass. `strict=True` makes an unexpected pass a test failure, so the marker must be reviewed when a known defect is fixed.
 
 ### How to Verify
 
@@ -276,3 +287,38 @@ pytest -v
 ```
 
 **Note:** Some tests are expected to fail because they expose known defects in the database and mock support agent. The chatbot experiments may also report failures where automated evaluation methods disagree with human-labelled answers or where the chatbot does not meet the pass-at-k threshold.
+
+## Test Suite Reference and Known Blockers
+
+The files under `tests/` cover the following:
+
+| File | Coverage |
+|---|---|
+| `tests/test_agent.py` | Parameterized mock-agent checks for tool selection, arguments, resulting order statuses and number of tool calls. |
+| `tests/test_api.py` | Basic product-list API response, product count, name and price checks. |
+| `tests/test_capstone_NewShopRules.py` | Local database checks for positive product prices and valid order statuses. |
+| `tests/test_capstone_StockReducesAfterOrder.py` | External API flow intended to verify stock reduction after a successful invoice/order flow. |
+| `tests/test_capstone_admin_Update_Stock.py` | External admin API flow intended to read, update and restore a product's stock. |
+| `tests/test_cart.py` | External cart API checks for adding a product and rejecting a missing quantity. |
+| `tests/test_profile_validator.py` | Notification behavior for user profiles, including parameterized input cases. |
+| `tests/test_pytest_basics.py` | Weather classification, division and parameterized prime-number checks. |
+| `tests/test_setup.py` | Python version, database file and required SQLite tables. |
+| `tests/test_shop_data.py` | Local database integrity checks for customer references and duplicate emails. |
+| `tests/conftest.py` | Shared fixtures for creating/deleting a remote cart and opening the local database read-only. |
+
+### Expected Failures
+
+The strict expected failures are limited to:
+
+- `test_shop_data.py`: three orders reference missing customer IDs; two groups of customers have duplicate email addresses.
+- `test_agent.py`, request 3 argument validation: refund amount is supplied as a string even though the refund implementation requires a number.
+- `test_agent.py`, requests 4 and 5: incorrect refund/cancel actions, resulting order-status changes, and unnecessary calls described above.
+
+`strict=True` means a case that starts passing unexpectedly is reported as a failure. This highlights that the known defect may have been fixed and that its marker needs review.
+
+### External Stock API Investigation
+
+- The admin stock test uses `https://api-with-bugs.practicesoftwaretesting.com` for login, product retrieval, update and restore. It posts the email/password JSON to `/users/login`, reads `access_token`, and passes it as a Bearer token to subsequent requests on that same base URL. The code is internally consistent, but the reason for intermittent HTTP 401 responses cannot be established from the repository alone. The test is not marked xfail. Also, although it is parameterized with 10, 20 and 0, it overwrites the parameter with 20 inside the test, so every case currently tries the same stock value; this was left unchanged while the authentication issue remains unresolved.
+- The stock-reduction test uses `https://api.practicesoftwaretesting.com` for login, product retrieval/update, cart-item addition, payment and invoice creation. Its `cart` fixture also creates and deletes the cart on that same normal API base URL, so this code does not mix cart IDs across the normal and `api-with-bugs` environments. A public, unauthenticated product lookup returned HTTP 404 for the configured product ID on the normal API; the same ID returned HTTP 200 on the buggy API, with product ID `1` and name `Combination Pliers`. This does not establish shared products, users, carts or orders between environments. The test is marked `pytest.mark.skip` until a single environment supports numeric stock and reliable cart creation; its stock assertion remains unchanged.
+
+The admin stock test and cart/API tests call external services; run them only when the intended test environment and credentials are available. The skipped stock-reduction test does not make remote requests. The remote API state and credentials could not be validated from repository code alone.

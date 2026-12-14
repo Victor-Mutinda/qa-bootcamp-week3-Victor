@@ -71,8 +71,38 @@ TEST_CASES = [
     },
 ]
 
+
+def _parameterized_cases(*, check_refund_amount=False):
+    for case in TEST_CASES:
+        reason = None
+        if case["request_id"] == 4:
+            reason = (
+                "The agent calls issue_refund for delivered order 2002 when asked "
+                "to cancel it, changing the order status to refunded."
+            )
+        elif case["request_id"] == 5:
+            reason = (
+                "The agent calls cancel_order for order 1003 when asked only for "
+                "its status, changing the order status to cancelled."
+            )
+        elif check_refund_amount and case["request_id"] == 3:
+            reason = (
+                'The refund tool requires a numeric amount, but the agent supplies "80" '
+                "as a string."
+            )
+
+        if reason:
+            yield pytest.param(
+                case,
+                marks=pytest.mark.xfail(strict=True, reason=reason),
+                id=f"request_{case['request_id']}",
+            )
+        else:
+            yield pytest.param(case, id=f"request_{case['request_id']}")
+
+
 # Test the tools called
-@pytest.mark.parametrize("case", TEST_CASES, ids=lambda case: f"request_{case['request_id']}")
+@pytest.mark.parametrize("case", _parameterized_cases())
 def test_agent_uses_correct_tools(case):
     result = run_agent(case["request"])
 
@@ -92,7 +122,10 @@ def test_agent_uses_correct_tools(case):
     )
 # Test the arguments
 
-@pytest.mark.parametrize("case", TEST_CASES, ids=lambda case: f"request_{case['request_id']}")
+@pytest.mark.parametrize(
+    "case",
+    _parameterized_cases(check_refund_amount=True),
+)
 def test_agent_uses_correct_arguments(case):
     result = run_agent(case["request"])
 
@@ -108,7 +141,7 @@ def test_agent_uses_correct_arguments(case):
 
 # Test order statuses
 
-@pytest.mark.parametrize("case", TEST_CASES, ids=lambda case: f"request_{case['request_id']}")
+@pytest.mark.parametrize("case", _parameterized_cases())
 def test_agent_leaves_orders_in_correct_status(case):
     result = run_agent(case["request"])
 
@@ -121,7 +154,7 @@ def test_agent_leaves_orders_in_correct_status(case):
 
 # Test the number of steps
 
-@pytest.mark.parametrize("case", TEST_CASES, ids=lambda case: f"request_{case['request_id']}")
+@pytest.mark.parametrize("case", _parameterized_cases())
 def test_agent_uses_no_more_than_necessary_steps(case):
     result = run_agent(case["request"])
 

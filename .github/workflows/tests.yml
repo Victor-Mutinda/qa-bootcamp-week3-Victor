@@ -1,0 +1,21 @@
+name: tests
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run:   
+            pwd
+            ls -la
+            cat pytest.ini
+            python -c "import sys; print(sys.path)"
+            python -c "import main; print(main.__file__)"
+            pytest -v
+      
