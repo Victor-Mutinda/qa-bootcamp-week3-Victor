@@ -47,11 +47,8 @@ def test_admin_can_view_and_update_product_stock(new_stock):
 
     print(f"Existing Stock for Product {product_data['name']}: {original_stock}")
 
-    # Step 3: Define the new stock quantity
-    new_stock = 20
-
     assert original_stock != new_stock, (
-        "Original stock is already 20. Choose another test quantity."
+        f"Original stock is already {new_stock}. Choose another test quantity."
     )
 
     try:
