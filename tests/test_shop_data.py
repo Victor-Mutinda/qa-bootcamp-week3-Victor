@@ -21,6 +21,7 @@ def test_no_customers_share_email_addresses(db):
     query = """
         SELECT email, COUNT(*) AS duplicate_count
         FROM customers
+        WHERE email IS NOT NULL
         GROUP BY email
         HAVING COUNT(*) > 1;
     """
